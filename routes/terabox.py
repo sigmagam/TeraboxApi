@@ -5,6 +5,7 @@ Migrated from Supabase Edge Function (Deno) to Flask.
 """
 import os
 import json
+import tempfile
 import time
 import random
 import re
@@ -24,7 +25,12 @@ from config import (
 terabox_bp = Blueprint('terabox', __name__, url_prefix='/terabox')
 
 DB_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'database')
-os.makedirs(DB_DIR, exist_ok=True)
+try:
+    os.makedirs(DB_DIR, exist_ok=True)
+except OSError:
+    # Serverless (Vercel) FS is read-only; use the writable temp dir instead.
+    DB_DIR = os.path.join(tempfile.gettempdir(), 'terabox')
+    os.makedirs(DB_DIR, exist_ok=True)
 SESSION_DB_FILE = os.path.join(DB_DIR, 'terabox_session.json')
 
 

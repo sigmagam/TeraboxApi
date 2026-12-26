@@ -16,3 +16,5 @@ database/*.json
 .DS_Store
 Thumbs.db
 database/*.json
+.vercel
+.env*
