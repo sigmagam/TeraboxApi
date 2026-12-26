@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ author }} — API Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090b;
+    --bg-card: rgba(255,255,255,0.03);
+    --bg-card-hover: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.16);
+    --text:#f4f4f5;
+    --text-dim:#9a9aa3;
+    --text-faint:#5f5f68;
+    --accent:#7c5cff;
+    --accent2:#4f7cff;
+    --green:#3ddc84;
+    --red:#ff5c5c;
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  html,body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; top:-20%; left:-10%;
+    width:60vw; height:60vw;
+    background: radial-gradient(circle, rgba(124,92,255,0.25) 0%, rgba(124,92,255,0) 70%);
+    filter: blur(40px);
+    z-index:0;
+    pointer-events:none;
+    animation: drift1 22s ease-in-out infinite;
+  }
+  body::after{
+    content:"";
+    position:fixed; bottom:-25%; right:-15%;
+    width:55vw; height:55vw;
+    background: radial-gradient(circle, rgba(79,124,255,0.2) 0%, rgba(79,124,255,0) 70%);
+    filter: blur(40px);
+    z-index:0;
+    pointer-events:none;
+    animation: drift2 26s ease-in-out infinite;
+  }
+  @keyframes drift1{
+    0%,100%{ transform:translate(0,0); }
+    50%{ transform:translate(6%, 8%); }
+  }
+  @keyframes drift2{
+    0%,100%{ transform:translate(0,0); }
+    50%{ transform:translate(-6%, -6%); }
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .fade-in{ animation: fadeUp .6s ease both; }
+  .wrap{
+    position:relative; z-index:1;
+    max-width:1080px;
+    margin:0 auto;
+    padding:24px 24px 80px;
+  }
+  /* nav */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 4px;
+    margin-bottom:48px;
+    background: linear-gradient(180deg, rgba(8,9,11,0.9) 60%, rgba(8,9,11,0));
+    backdrop-filter: blur(10px);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:15px; color:#fff;
+    box-shadow: 0 0 24px rgba(124,92,255,0.5);
+  }
+  .brand-name{ font-weight:700; font-size:15px; letter-spacing:-0.01em; }
+  .nav-links{ display:flex; align-items:center; gap:28px; }
+  .nav-links a{
+    color:var(--text-dim); text-decoration:none; font-size:14px; font-weight:500;
+    transition:color .15s ease;
+    position:relative;
+  }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; bottom:-4px;
+    width:0; height:1px; background:var(--text);
+    transition: width .2s ease;
+  }
+  .nav-links a:hover{ color:var(--text); }
+  .nav-links a:hover::after{ width:100%; }
+  .pulse-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--green); flex-shrink:0;
+    box-shadow: 0 0 0 0 rgba(61,220,132,0.6);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow: 0 0 0 0 rgba(61,220,132,0.5); }
+    70%{ box-shadow: 0 0 0 8px rgba(61,220,132,0); }
+    100%{ box-shadow: 0 0 0 0 rgba(61,220,132,0); }
+  }
+  /* hamburger */
+  .burger{
+    display:none;
+    width:38px; height:38px;
+    border-radius:10px;
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-direction:column; gap:4px;
+  }
+  .burger span{
+    display:block; width:16px; height:1.5px; background:var(--text);
+    transition: transform .25s ease, opacity .25s ease;
+  }
+  .burger.open span:nth-child(1){ transform:translateY(5.5px) rotate(45deg); }
+  .burger.open span:nth-child(2){ opacity:0; }
+  .burger.open span:nth-child(3){ transform:translateY(-5.5px) rotate(-45deg); }
+
+  .mobile-menu{
+    display:none;
+    max-height:0;
+    overflow:hidden;
+    transition: max-height .3s ease;
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    margin: 0 4px 8px;
+  }
+  .mobile-menu.open{ max-height:220px; }
+  .mobile-menu a{
+    display:block; padding:14px 18px; color:var(--text-dim);
+    text-decoration:none; font-size:14px; font-weight:500;
+    border-bottom:1px solid var(--border);
+  }
+  .mobile-menu a:last-child{ border-bottom:none; }
+  .mobile-menu a:hover{ color:var(--text); background:rgba(255,255,255,0.02); }
+
+  /* hero */
+  .hero{ margin-bottom:56px; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:600; letter-spacing:0.02em;
+    color:var(--green);
+    background: rgba(61,220,132,0.08);
+    border:1px solid rgba(61,220,132,0.2);
+    padding:6px 12px; border-radius:100px;
+    margin-bottom:22px;
+  }
+  h1{
+    font-size:44px; font-weight:800; letter-spacing:-0.03em; line-height:1.08;
+    background: linear-gradient(180deg, #ffffff 0%, #b8b8c4 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:14px;
+  }
+  .sub{
+    font-size:16px; color:var(--text-dim); max-width:560px; line-height:1.6;
+  }
+  .sub b{ color:var(--text); font-weight:600; }
+  /* stat grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+    margin-bottom:14px;
+  }
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:22px;
+    backdrop-filter: blur(20px);
+    transition: border-color .2s ease, transform .2s ease, background .2s ease;
+  }
+  .card:hover{ border-color:var(--border-hover); transform:translateY(-2px); background:var(--bg-card-hover); }
+  .stat-label{
+    font-size:12.5px; color:var(--text-faint); font-weight:600;
+    text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .stat-value{ font-size:26px; font-weight:700; letter-spacing:-0.02em; }
+  .stat-value.small{ font-size:18px; }
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13px; font-weight:600; padding:3px 10px; border-radius:100px;
+  }
+  .badge.on{ color:var(--green); background:rgba(61,220,132,0.1); border:1px solid rgba(61,220,132,0.25); }
+  .badge.off{ color:var(--red); background:rgba(255,92,92,0.1); border:1px solid rgba(255,92,92,0.25); }
+  .badge.neutral{ color:var(--accent2); background:rgba(79,124,255,0.1); border:1px solid rgba(79,124,255,0.25); }
+  /* section */
+  .section{ margin-top:56px; scroll-margin-top:88px; }
+  .section-title{
+    font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--text-faint); margin-bottom:16px; padding-left:2px;
+  }
+  .endpoints{ display:flex; flex-direction:column; gap:10px; }
+  .ep{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:18px 20px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    transition:border-color .2s ease;
+  }
+  .ep:hover{ border-color:var(--border-hover); }
+  .method{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; font-weight:700; padding:4px 9px; border-radius:6px;
+    background:rgba(79,124,255,0.12); color:var(--accent2);
+    border:1px solid rgba(79,124,255,0.25);
+    flex-shrink:0;
+  }
+  .ep-path{ font-family:'JetBrains Mono', monospace; font-size:14px; color:var(--text); font-weight:500; }
+  .ep-desc{ font-size:13.5px; color:var(--text-dim); flex:1; min-width:180px; }
+  .ep-params{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-faint); }
+
+  /* docs accordion */
+  .docs{ display:flex; flex-direction:column; gap:10px; }
+  .docs-item{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+    transition:border-color .2s ease;
+  }
+  .docs-item:hover{ border-color:var(--border-hover); }
+  .docs-head{
+    display:flex; align-items:center; gap:14px;
+    padding:18px 20px; cursor:pointer;
+    user-select:none;
+  }
+  .chevron{
+    margin-left:auto; width:16px; height:16px; flex-shrink:0;
+    color:var(--text-faint);
+    transition: transform .25s ease;
+  }
+  .docs-item.open .chevron{ transform:rotate(180deg); }
+  .docs-body{
+    display:grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s ease;
+  }
+  .docs-item.open .docs-body{ grid-template-rows: 1fr; }
+  .docs-body-inner{ overflow:hidden; }
+  .docs-content{ padding:0 20px 20px; }
+  .docs-desc{ font-size:13.5px; color:var(--text-dim); margin-bottom:16px; line-height:1.6; }
+  .code-label{
+    font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+    color:var(--text-faint); margin-bottom:8px; margin-top:16px;
+  }
+  .code-label:first-child{ margin-top:0; }
+  .code-block{
+    position:relative;
+    background:#0d0e11;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 44px 14px 16px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:#c9c9d4;
+    overflow-x:auto;
+    white-space:pre;
+    line-height:1.6;
+  }
+  .code-block .k{ color:#7c5cff; }
+  .code-block .s{ color:#3ddc84; }
+  .copy-btn{
+    position:absolute; top:10px; right:10px;
+    width:26px; height:26px; border-radius:6px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--border);
+    color:var(--text-faint);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .copy-btn:hover{ background:rgba(255,255,255,0.1); color:var(--text); }
+  .copy-btn svg{ width:13px; height:13px; }
+  .copy-btn.copied{ color:var(--green); }
+
+  /* footer */
+  .footer{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:28px; margin-top:56px; border-top:1px solid var(--border);
+    flex-wrap:wrap; gap:12px;
+  }
+  .footer-text{ font-size:13px; color:var(--text-faint); }
+  .footer-text a{ color:var(--text-dim); text-decoration:none; }
+  .footer-text a:hover{ color:var(--text); }
+  .footer-right{ font-size:12.5px; color:var(--text-faint); font-family:'JetBrains Mono', monospace; }
+
+  @media (max-width:760px){
+    .grid{ grid-template-columns:repeat(2, 1fr); }
+    h1{ font-size:32px; }
+    .nav-links{ display:none; }
+    .burger{ display:flex; }
+    .mobile-menu{ display:block; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="nav fade-in">
+    <div class="brand">
+      <div class="brand-mark">TB</div>
+      <div class="brand-name">{{ author }}</div>
+    </div>
+    <div class="nav-links">
+      <a href="/">API Root</a>
+      <a href="#docs">Docs</a>
+      <a href="{{ contact }}" target="_blank" rel="noopener">Contact</a>
+      <span style="display:flex;align-items:center;gap:8px;color:var(--text-dim);font-size:13px;">
+        <span class="pulse-dot"></span> Operational
+      </span>
+    </div>
+    <button class="burger" id="burgerBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="/">API Root</a>
+    <a href="#docs">Docs</a>
+    <a href="{{ contact }}" target="_blank" rel="noopener">Contact</a>
+  </div>
+
+  <div class="hero fade-in" style="animation-delay:.05s">
+    <div class="eyebrow"><span class="pulse-dot"></span> All systems operational</div>
+    <h1>TeraBox Extraction API</h1>
+    <p class="sub">Real-time status for the standalone Flask service — session health, request volume, and every route this API exposes. Maintained by <b>{{ author }}</b>.</p>
+  </div>
+
+  <div class="section-title fade-in" style="animation-delay:.1s">Overview</div>
+  <div class="grid">
+    <div class="card fade-in" style="animation-delay:.12s">
+      <div class="stat-label">Status</div>
+      <span class="badge on">● Online</span>
+    </div>
+    <div class="card fade-in" style="animation-delay:.16s">
+      <div class="stat-label">Server uptime</div>
+      <div class="stat-value small">{{ uptime }}</div>
+    </div>
+    <div class="card fade-in" style="animation-delay:.2s">
+      <div class="stat-label">Requests served</div>
+      <div class="stat-value">{{ request_count }}</div>
+    </div>
+    <div class="card fade-in" style="animation-delay:.24s">
+      <div class="stat-label">Session (jsToken)</div>
+      {% if session_active %}
+      <span class="badge on">● Active</span>
+      {% else %}
+      <span class="badge off">● Not cached</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(3, 1fr);">
+    <div class="card fade-in" style="animation-delay:.28s">
+      <div class="stat-label">Access control</div>
+      {% if ip_restricted %}
+      <span class="badge neutral">● Whitelist ({{ allowed_ip_count }} IP)</span>
+      {% else %}
+      <span class="badge off">● Open (no whitelist)</span>
+      {% endif %}
+    </div>
+    <div class="card fade-in" style="animation-delay:.32s">
+      <div class="stat-label">Your IP</div>
+      <div class="stat-value small" style="font-family:'JetBrains Mono',monospace;">{{ client_ip }}</div>
+    </div>
+    <div class="card fade-in" style="animation-delay:.36s">
+      <div class="stat-label">Scan timeout</div>
+      <div class="stat-value small">{{ scan_timeout }}s</div>
+    </div>
+  </div>
+
+  <div class="section fade-in" style="animation-delay:.4s">
+    <div class="section-title">Endpoints</div>
+    <div class="endpoints">
+      <div class="ep">
+        <span class="method">GET</span>
+        <span class="ep-path">/</span>
+        <span class="ep-desc">Service info — status, author, contact, endpoint list.</span>
+      </div>
+      <div class="ep">
+        <span class="method">GET</span>
+        <span class="ep-path">/terabox</span>
+        <span class="ep-desc">Extract direct download links from a TeraBox share URL.</span>
+        <span class="ep-params">?url=&lt;terabox_url&gt;</span>
+      </div>
+      <div class="ep">
+        <span class="method">GET</span>
+        <span class="ep-path">/terabox</span>
+        <span class="ep-desc">Same, for password-protected shares.</span>
+        <span class="ep-params">?url=&lt;terabox_url&gt;&amp;pwd=&lt;password&gt;</span>
+      </div>
+      <div class="ep">
+        <span class="method">GET</span>
+        <span class="ep-path">/dl</span>
+        <span class="ep-desc">Streams the actual file — used internally by download_link.</span>
+        <span class="ep-params">?url=&lt;b64&gt;&amp;cookie=&lt;b64&gt;</span>
+      </div>
+      <div class="ep">
+        <span class="method">GET</span>
+        <span class="ep-path">/dashboard</span>
+        <span class="ep-desc">This page.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="docs">
+    <div class="section-title">Documentation</div>
+    <div class="docs">
+
+      <div class="docs-item">
+        <div class="docs-head" onclick="toggleDoc(this)">
+          <span class="method">GET</span>
+          <span class="ep-path">/terabox</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="docs-body"><div class="docs-body-inner"><div class="docs-content">
+          <p class="docs-desc">Extracts direct download links from a public or password-protected TeraBox share URL. Recursively scans folders and returns every file found.</p>
+          <div class="code-label">Request</div>
+          <div class="code-block" data-copy>curl "<span class="origin"></span>/terabox?url=<span class="s">https://1024terabox.com/s/1HcZ4bbKShOS8o69NX7MXFg</span>"
+<button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+          <div class="code-label">Response</div>
+          <div class="code-block" data-copy>{
+  <span class="k">"status"</span>: <span class="s">"success"</span>,
+  <span class="k">"total_files"</span>: 1,
+  <span class="k">"files"</span>: [
+    {
+      <span class="k">"filename"</span>: <span class="s">"video.mp4"</span>,
+      <span class="k">"size"</span>: 12345678,
+      <span class="k">"download_link"</span>: <span class="s">"..."</span>
+    }
+  ]
+}
+<button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        </div></div></div>
+      </div>
+
+      <div class="docs-item">
+        <div class="docs-head" onclick="toggleDoc(this)">
+          <span class="method">GET</span>
+          <span class="ep-path">/terabox</span>
+          <span class="ep-desc" style="flex:none;">password-protected</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="docs-body"><div class="docs-body-inner"><div class="docs-content">
+          <p class="docs-desc">Same as above, with a <code>pwd</code> query param for shares that require a password to view.</p>
+          <div class="code-label">Request</div>
+          <div class="code-block" data-copy>curl "<span class="origin"></span>/terabox?url=<span class="s">https://1024terabox.com/s/xxxxx</span>&pwd=<span class="s">1234</span>"
+<button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        </div></div></div>
+      </div>
+
+      <div class="docs-item">
+        <div class="docs-head" onclick="toggleDoc(this)">
+          <span class="method">GET</span>
+          <span class="ep-path">/dl</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="docs-body"><div class="docs-body-inner"><div class="docs-content">
+          <p class="docs-desc">Internal download proxy — streams the file straight from TeraBox to the caller using a base64-encoded direct link + cookie. You normally won't call this directly; it's what <code>download_link</code> in the <code>/terabox</code> response already points to.</p>
+          <div class="code-label">Request</div>
+          <div class="code-block" data-copy>curl -L "<span class="origin"></span>/dl?url=<span class="s">&lt;base64_dlink&gt;</span>&cookie=<span class="s">&lt;base64_cookie&gt;</span>" -o file.mp4
+<button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        </div></div></div>
+      </div>
+
+      <div class="docs-item">
+        <div class="docs-head" onclick="toggleDoc(this)">
+          <span class="method">GET</span>
+          <span class="ep-path">/whoami</span>
+          <span class="ep-desc" style="flex:none;">diagnostic</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="docs-body"><div class="docs-body-inner"><div class="docs-content">
+          <p class="docs-desc">Always accessible regardless of the IP whitelist. Shows exactly which IP the server resolves you as — use this to figure out what to put in <code>ALLOWED_IPS</code> when behind Cloudflare/Nginx.</p>
+          <div class="code-label">Request</div>
+          <div class="code-block" data-copy>curl "<span class="origin"></span>/whoami"
+<button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        </div></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">Maintained by {{ author }} · <a href="{{ contact }}" target="_blank" rel="noopener">{{ contact }}</a></div>
+    <div class="footer-right">v1.0.0 · Flask</div>
+  </div>
+
+</div>
+
+<script>
+  // hamburger menu
+  const burger = document.getElementById('burgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }));
+
+  // docs accordion
+  function toggleDoc(headEl){
+    headEl.parentElement.classList.toggle('open');
+  }
+
+  // copy to clipboard
+  function copyCode(btn){
+    const block = btn.parentElement;
+    const clone = block.cloneNode(true);
+    clone.querySelector('.copy-btn').remove();
+    const text = clone.innerText.trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copied');
+      const original = btn.innerHTML;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
+      setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = original; }, 1500);
+    });
+  }
+
+  // fill in real origin for curl examples
+  document.querySelectorAll('.origin').forEach(el => el.textContent = window.location.origin);
+</script>
+</body>
+</html>
